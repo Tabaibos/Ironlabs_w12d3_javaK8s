@@ -1,0 +1,102 @@
+docker images | grep my-java-app
+$WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+my-java-app:1.0                                                                                       b6ea7b31da8d        348MB         87.8MB  
+
+
+
+docker run -d -p 8080:8080 --name test-java-app my-java-app:1.0
+f624633c402a7f27337aa0ac93afb098caec26c563c33e5f8e8596be604e6320
+
+
+~/java-k8s-lab$ curl http://localhost:8080
+Hello, Kubernetes!
+
+
+
+docker push 98jalmeida/my-java-app:1.0
+The push refers to repository [docker.io/98jalmeida/my-java-app]
+5870cebc7f82: Pushed 
+f3ef4ff62e0d: Pushed 
+706b9b9c1c44: Pushed 
+6ce8e1bbf81c: Pushed 
+76205aac4d5a: Pushed 
+ff64167f647e: Pushed 
+1.0: digest: sha256:b6ea7b31da8d9ac4d8fd097a0e138ffc9e827077c977d72e1eb96ea7348abb1f size: 856
+
+
+
+kubectl apply -f deployment.yaml
+deployment.apps/java-app-deployment created
+
+
+
+kubectl get deployments
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+java-app-deployment   1/1     1            0           36s
+
+
+kubectl get pods
+NAME                                   READY   STATUS              RESTARTS   AGE
+java-app-deployment-665fd5568f-djhb5   1/1     ContainerCreating   0          57s
+
+
+kubectl apply -f service.yaml
+service/java-app-service created
+
+~/java-k8s-lab$ kubectl get svc
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+java-app-service   NodePort    10.105.160.196   <none>        80:30080/TCP   5s
+kubernetes         ClusterIP   10.96.0.1        <none>        443/TCP        40h
+
+
+
+jal98@PC2024Jalmeida:~/java-k8s-lab$ minikube service java-app-service
+┌───────────┬──────────────────┬─────────────┬───────────────────────────┐
+│ NAMESPACE │       NAME       │ TARGET PORT │            URL            │
+├───────────┼──────────────────┼─────────────┼───────────────────────────┤
+│ default   │ java-app-service │ 80          │ http://192.168.49.2:30080 │
+└───────────┴──────────────────┴─────────────┴───────────────────────────┘
+🔗  Starting tunnel for service java-app-service.
+┌───────────┬──────────────────┬─────────────┬────────────────────────┐
+│ NAMESPACE │       NAME       │ TARGET PORT │          URL           │
+├───────────┼──────────────────┼─────────────┼────────────────────────┤
+│ default   │ java-app-service │             │ http://127.0.0.1:32913 │
+└───────────┴──────────────────┴─────────────┴────────────────────────┘
+🎉  Opening service default/java-app-service in default browser...
+/usr/bin/xdg-open: 882: x-www-browser: not found
+/usr/bin/xdg-open: 882: firefox: not found
+/usr/bin/xdg-open: 882: iceweasel: not found
+/usr/bin/xdg-open: 882: seamonkey: not found
+/usr/bin/xdg-open: 882: mozilla: not found
+/usr/bin/xdg-open: 882: epiphany: not found
+/usr/bin/xdg-open: 882: konqueror: not found
+/usr/bin/xdg-open: 882: chromium: not found
+/usr/bin/xdg-open: 882: chromium-browser: not found
+/usr/bin/xdg-open: 882: google-chrome: not found
+/usr/bin/xdg-open: 882: www-browser: not found
+/usr/bin/xdg-open: 882: links2: not found
+/usr/bin/xdg-open: 882: elinks: not found
+/usr/bin/xdg-open: 882: links: not found
+/usr/bin/xdg-open: 882: lynx: not found
+/usr/bin/xdg-open: 882: w3m: not found
+xdg-open: no method available for opening 'http://127.0.0.1:32913'
+
+❌  Exiting due to HOST_BROWSER: open url failed: [default java-app-service  http://127.0.0.1:32913]: exit status 3
+
+╭───────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                           │
+│    😿  If the above advice does not help, please let us know:                             │
+│    👉  https://github.com/kubernetes/minikube/issues/new/choose                           │
+│                                                                                           │
+│    Please run `minikube logs --file=logs.txt` and attach logs.txt to the GitHub issue.    │
+│    Please also attach the following file to the GitHub issue:                             │
+│    - /tmp/minikube_service_c9df82e2222b4a567bcdd16b8927356402ddbbd4_0.log                 │
+│                                                                                           │
+╰───────────────────────────────────────────────────────────────────────────────────────────╯
+
+There is no web browser setted in my WSL, for that reason it will not work, but, if i do a curl then it works !!!!
+https://github.com/kubernetes/minikube/issues/11222  ->>> or, i can just import  $BROWSER as an env. variable, so it would work with minikube service java-app-service 
+
+
+~/java-k8s-lab$ curl http://127.0.0.1:32913 
+Hello, Kubernetes!
